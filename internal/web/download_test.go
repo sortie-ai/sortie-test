@@ -22,3 +22,16 @@ func TestDownloadAppointmentsStartsWithBOM(t *testing.T) {
 		t.Errorf("body = %q, want %q", got, want)
 	}
 }
+
+func TestDownloadAppointmentsWithoutAppointments(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/clinics/c1/appointments.csv", nil)
+	req.SetPathValue("clinic", "c1")
+	rec := httptest.NewRecorder()
+
+	DownloadAppointments(MemoryStore{"c1": {}})(rec, req)
+
+	want := "\xEF\xBB\xBFdate,patient,treatment,price\n"
+	if got := rec.Body.String(); got != want {
+		t.Errorf("body = %q, want %q", got, want)
+	}
+}
